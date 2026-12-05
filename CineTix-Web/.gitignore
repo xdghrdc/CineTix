@@ -1,0 +1,10 @@
+target/
+build/
+out/
+*.class
+*.war
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store

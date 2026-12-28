@@ -1,5 +1,7 @@
 package main.java.com.cinetix.model;
 
-public class BookingStatus {
-    
+public enum BookingStatus {
+    PENDING,
+    CANCELLED,
+    PAID
 }

@@ -1,8 +1,5 @@
 package com.cinetix.model;
 
-/**
- * Implementasi pembayaran menggunakan saldo E-Wallet Customer.
- */
 public class EWalletPayment extends Payment {
     private final Customer customer;
 
@@ -13,7 +10,6 @@ public class EWalletPayment extends Payment {
 
     @Override
     public boolean pay() {
-        // Hindari memanggil pay() dua kali pada objek yang sama
         if (isAlreadyProcessed()) {
             return false;
         }

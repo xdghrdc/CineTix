@@ -2,10 +2,7 @@ package com.cinetix.model;
 
 import java.time.LocalDateTime;
 
-/**
- * Implementasi pembayaran QRIS (simulasi, bukan integrasi payment gateway nyata).
- * Batas waktu kedaluwarsa default adalah 15 menit sejak objek/QR dibuat.
- */
+
 public class QRISPayment extends Payment {
     public static final long DEFAULT_EXPIRY_MINUTES = 15L;
 
@@ -19,7 +16,7 @@ public class QRISPayment extends Payment {
     }
 
     /**
-     * Constructor tambahan untuk pengujian batas waktu kedaluwarsa secara deterministik.
+     * Constructor tambahan untuk pengujian batas waktu kedaluwarsa
      */
     public QRISPayment(String bookingId, double amount, LocalDateTime createdAt, long expiryMinutes) {
         super(bookingId, amount);
@@ -28,9 +25,6 @@ public class QRISPayment extends Payment {
         this.confirmed = false;
     }
 
-    /**
-     * Menghasilkan payload kode QRIS simulasi.
-     */
     public String generateQRCode() {
         if (this.qrCode == null || this.qrCode.isEmpty()) {
             this.qrCode = "QRIS-SIM|" + id + "|" + bookingId + "|" + Math.round(amount);
@@ -38,9 +32,7 @@ public class QRISPayment extends Payment {
         return this.qrCode;
     }
 
-    /**
-     * Menandai bahwa customer telah mengonfirmasi pembayaran simulasi QRIS.
-     */
+
     public void confirmPayment() {
         generateQRCode();
         this.confirmed = true;
@@ -52,7 +44,6 @@ public class QRISPayment extends Payment {
 
     @Override
     public boolean pay() {
-        // Hindari memanggil pay() dua kali pada objek yang sama
         if (isAlreadyProcessed()) {
             return false;
         }

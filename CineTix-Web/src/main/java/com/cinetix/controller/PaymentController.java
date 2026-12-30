@@ -22,13 +22,6 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-/**
- * Servlet modul pembayaran Cinetix.
- * Endpoint:
- * - GET  /payment?bookingId=...
- * - POST /payment
- * - GET  /payment/result?paymentId=... (Post/Redirect/Get hasil transaksi)
- */
 @WebServlet(name = "PaymentController", urlPatterns = {"/payment", "/payment/result"})
 public class PaymentController extends HttpServlet {
     private static final String VIEW_PAYMENT = "/WEB-INF/views/payment.jsp";

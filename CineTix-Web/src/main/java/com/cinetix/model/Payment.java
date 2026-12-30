@@ -3,10 +3,7 @@ package com.cinetix.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Abstract class Payment ter-mapping ke tabel payments sesuai JSON ERD:
- * id (PK), booking_id (UNIQUE), method, amount, payment_date, status.
- */
+
 public abstract class Payment implements Payable, Identifiable {
     public static final String STATUS_PENDING = "PENDING";
     public static final String STATUS_SUCCESS = "SUCCESS";

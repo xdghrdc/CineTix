@@ -1,8 +1,5 @@
 package com.cinetix.exception;
 
-/**
- * Checked exception umum aplikasi Cinetix.
- */
 public class AppException extends Exception {
     private static final String DEFAULT_ERROR_CODE = "APP_ERROR";
 

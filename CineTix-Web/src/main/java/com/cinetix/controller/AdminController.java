@@ -13,10 +13,6 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-/**
- * Servlet statistik penjualan dasar untuk Admin Dashboard.
- * Hanya dapat diakses oleh user dengan role ADMIN.
- */
 @WebServlet(name = "AdminController", urlPatterns = {"/admin/dashboard"})
 public class AdminController extends HttpServlet {
     private static final String VIEW_DASHBOARD = "/WEB-INF/views/admin-dashboard.jsp";

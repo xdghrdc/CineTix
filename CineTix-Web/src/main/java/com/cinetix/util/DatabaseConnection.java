@@ -7,11 +7,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Pengelola koneksi JDBC MySQL untuk aplikasi Cinetix.
- * Membaca konfigurasi dari classpath /db.properties dan mendukung override
- * melalui environment variable (CINETIX_DB_URL, CINETIX_DB_USER, CINETIX_DB_PASSWORD).
- */
 public final class DatabaseConnection {
     private static final String PROPERTIES_FILE = "/db.properties";
     private static final String DEFAULT_URL =
@@ -83,7 +78,6 @@ public final class DatabaseConnection {
         try {
             conn.rollback();
         } catch (SQLException ignored) {
-            // Abaikan error sekunder saat rollback
         }
     }
 
@@ -97,12 +91,10 @@ public final class DatabaseConnection {
         try {
             conn.setAutoCommit(true);
         } catch (SQLException ignored) {
-            // Abaikan
         }
         try {
             conn.close();
         } catch (SQLException ignored) {
-            // Abaikan
         }
     }
 

@@ -1,4 +1,4 @@
-package com.cinetix.config;
+package com.cinetix.util;
 
 import java.io.IOException;
 import java.io.InputStream;

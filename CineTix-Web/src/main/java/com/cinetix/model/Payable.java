@@ -1,5 +1,7 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
-public class Payable {
-    
+public interface Payable {
+    boolean pay();
+
+    double getAmount();
 }

@@ -1,5 +1,10 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
-public class Seat {
-    
+public abstract class Seat implements Identifiable {
+    private final String id;
+    protected final String code;
+    protected Seat(String id, String code) { this.id = id; this.code = code; }
+    public String getId() { return id; }
+    public String getCode() { return code; }
+    public abstract double getSurcharge();
 }

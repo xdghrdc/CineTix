@@ -1,6 +1,5 @@
 CREATE DATABASE IF NOT EXISTS cinetixSE cinetix;
 DROP TABLE IF EXISTS payments;
-DROP TABLE IF EXISTS booking_seats;
 DROP TABLE IF EXISTS bookings;
 DROP TABLE IF EXISTS vouchers;
 DROP TABLE IF EXISTS schedules;
@@ -10,79 +9,66 @@ DROP TABLE IF EXISTS cinemas;
 DROP TABLE IF EXISTS films;
 DROP TABLE IF EXISTS users;
 
-CREATE TABLE users (
-    id              VARCHAR(50)    NOT NULL,
+CREATE TABLE IF NOT EXISTS users (
+    id              VARCHAR(50)    PRIMARY KEY,
     name            VARCHAR(100)   NOT NULL,
-    email           VARCHAR(120)   NOT NULL,
+    email           VARCHAR(120)   NOT NULL UNIQUE,
     password        VARCHAR(255)   NOT NULL,
     role            ENUM('CUSTOMER', 'ADMIN') NOT NULL,
     wallet_balance  DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-    CONSTRAINT pk_users PRIMARY KEY (id),
-    CONSTRAINT uq_users_email UNIQUE (email),
     CONSTRAINT chk_users_wallet_non_negative CHECK (wallet_balance >= 0)
 );
-CREATE TABLE films (
-    id                VARCHAR(50)  NOT NULL,
+
+CREATE TABLE IF NOT EXISTS films (
+    id                VARCHAR(50)  PRIMARY KEY,
     title             VARCHAR(150) NOT NULL,
     genre             VARCHAR(80)  NOT NULL,
     duration_minutes  INT          NOT NULL,
-    synopsis          TEXT         NOT NULL,
     age_rating        ENUM('SU', 'R13', 'D17', 'D21') NOT NULL,
     status            ENUM('NOW_SHOWING', 'COMING_SOON') NOT NULL,
-    CONSTRAINT pk_films PRIMARY KEY (id),
+    poster_url        VARCHAR(255) NULL,
+    synopsis          TEXT         NOT NULL,
     CONSTRAINT chk_films_duration_positive CHECK (duration_minutes > 0)
-) ENGINE=InnoDB;
+);
 
-CREATE TABLE cinemas (
-    id           VARCHAR(50)  NOT NULL,
-    chain_name   VARCHAR(80)  NOT NULL,
-    branch_name  VARCHAR(120) NOT NULL,
-    city         VARCHAR(80)  NOT NULL,
-    CONSTRAINT pk_cinemas PRIMARY KEY (id)
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS cinemas (
+    id       VARCHAR(50)  PRIMARY KEY,
+    name     VARCHAR(120) NOT NULL,
+    city     VARCHAR(80)  NOT NULL,
+    address  VARCHAR(255) NOT NULL
+);
 
-CREATE TABLE studios (
-    id                VARCHAR(50)   NOT NULL,
-    cinema_id         VARCHAR(50)   NOT NULL,
-    name              VARCHAR(80)   NOT NULL,
-    type              ENUM('REGULAR', 'PREMIUM') NOT NULL,
-    `rows`            INT           NOT NULL,
-    seats_per_row     INT           NOT NULL,
-    price_multiplier  DECIMAL(4, 2) NOT NULL DEFAULT 1.00,
-    screen_type       VARCHAR(60)   NULL,
-    sweetbox_rows     INT           NULL,
-    CONSTRAINT pk_studios PRIMARY KEY (id),
+CREATE TABLE IF NOT EXISTS studios (
+    id           VARCHAR(50) PRIMARY KEY,
+    cinema_id    VARCHAR(50) NOT NULL,
+    name         VARCHAR(80) NOT NULL,
+    studio_type  ENUM('REGULAR', 'PREMIUM') NOT NULL,
+    capacity     INT         NOT NULL DEFAULT 0,
     CONSTRAINT fk_studios_cinema
         FOREIGN KEY (cinema_id) REFERENCES cinemas (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT chk_studios_grid_positive CHECK (`rows` > 0 AND seats_per_row > 0),
-    CONSTRAINT chk_studios_multiplier CHECK (
-        (type = 'REGULAR' AND price_multiplier = 1.00) OR
-        (type = 'PREMIUM' AND price_multiplier = 1.50)
-    )
-) ENGINE=InnoDB;
+    CONSTRAINT chk_studios_capacity_non_negative CHECK (capacity >= 0)
+);
 
-CREATE TABLE seats (
-    id         VARCHAR(50)    NOT NULL,
-    studio_id  VARCHAR(50)    NOT NULL,
-    code       VARCHAR(10)    NOT NULL,
-    type       ENUM('REGULAR', 'SWEETBOX') NOT NULL,
-    surcharge  DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-    CONSTRAINT pk_seats PRIMARY KEY (id),
-    CONSTRAINT uq_seats_studio_code UNIQUE (studio_id, code),
+CREATE TABLE IF NOT EXISTS seats (
+    id         VARCHAR(50) PRIMARY KEY,
+    studio_id  VARCHAR(50) NOT NULL,
+    seat_code  VARCHAR(10) NOT NULL,
+    seat_type  ENUM('REGULAR', 'SWEETBOX') NOT NULL DEFAULT 'REGULAR',
+    UNIQUE (studio_id, seat_code),
     CONSTRAINT fk_seats_studio
         FOREIGN KEY (studio_id) REFERENCES studios (id)
-        ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT chk_seats_surcharge_non_negative CHECK (surcharge >= 0)
-) ENGINE=InnoDB;
+        ON UPDATE CASCADE ON DELETE RESTRICT
+);
 
-CREATE TABLE schedules (
-    id          VARCHAR(50)    NOT NULL,
+CREATE TABLE IF NOT EXISTS schedules (
+    id          VARCHAR(50)    PRIMARY KEY,
     film_id     VARCHAR(50)    NOT NULL,
     studio_id   VARCHAR(50)    NOT NULL,
-    show_time   DATETIME       NOT NULL,
+    show_date   DATE           NOT NULL,
+    show_time   TIME           NOT NULL,
     base_price  DECIMAL(12, 2) NOT NULL,
-    CONSTRAINT pk_schedules PRIMARY KEY (id),
+    UNIQUE (studio_id, show_date, show_time),
     CONSTRAINT fk_schedules_film
         FOREIGN KEY (film_id) REFERENCES films (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -90,71 +76,59 @@ CREATE TABLE schedules (
         FOREIGN KEY (studio_id) REFERENCES studios (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT chk_schedules_base_price CHECK (base_price >= 0)
-) ENGINE=InnoDB;
+);
 
-CREATE TABLE vouchers (
-    code          VARCHAR(40)    NOT NULL,
-    type          ENUM('PERCENTAGE', 'FIXED') NOT NULL,
-    min_spend     DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-    active        BOOLEAN        NOT NULL DEFAULT TRUE,
-    percent       DECIMAL(5, 2)  NULL,
-    max_discount  DECIMAL(12, 2) NULL,
-    amount        DECIMAL(12, 2) NULL,
-    CONSTRAINT pk_vouchers PRIMARY KEY (code),
-    CONSTRAINT chk_vouchers_min_spend CHECK (min_spend >= 0)
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS vouchers (
+    id              VARCHAR(50)    PRIMARY KEY,
+    code            VARCHAR(40)    NOT NULL UNIQUE,
+    voucher_type    ENUM('PERCENTAGE', 'FIXED') NOT NULL,
+    discount_value  DECIMAL(12, 2) NOT NULL,
+    max_discount    DECIMAL(12, 2) NULL,
+    min_purchase    DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
+    is_active       BOOLEAN        NOT NULL DEFAULT TRUE,
+    CONSTRAINT chk_vouchers_values CHECK (
+        discount_value > 0
+        AND min_purchase >= 0
+        AND (max_discount IS NULL OR max_discount >= 0)
+    )
+);
 
-CREATE TABLE bookings (
-    code          VARCHAR(50)    NOT NULL,
-    customer_id   VARCHAR(50)    NOT NULL,
+CREATE TABLE IF NOT EXISTS bookings (
+    id            VARCHAR(50)    PRIMARY KEY,
+    user_id       VARCHAR(50)    NOT NULL,
     schedule_id   VARCHAR(50)    NOT NULL,
+    seat_id       VARCHAR(50)    NOT NULL,
     voucher_code  VARCHAR(40)    NULL,
-    status        ENUM('PENDING', 'CANCELLED', 'PAID') NOT NULL DEFAULT 'PENDING',
-    subtotal      DECIMAL(12, 2) NOT NULL,
-    discount      DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
-    total         DECIMAL(12, 2) NOT NULL,
-    created_at    DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT pk_bookings PRIMARY KEY (code),
-    CONSTRAINT fk_bookings_customer
-        FOREIGN KEY (customer_id) REFERENCES users (id)
+    total_price   DECIMAL(12, 2) NOT NULL,
+    status        ENUM('PENDING', 'PAID', 'CANCELLED') NOT NULL DEFAULT 'PENDING',
+    booking_date  DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_bookings_user
+        FOREIGN KEY (user_id) REFERENCES users (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_bookings_schedule
         FOREIGN KEY (schedule_id) REFERENCES schedules (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_bookings_seat
+        FOREIGN KEY (seat_id) REFERENCES seats (id)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_bookings_voucher
         FOREIGN KEY (voucher_code) REFERENCES vouchers (code)
         ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT chk_bookings_amounts CHECK (subtotal >= 0 AND discount >= 0 AND total >= 0)
-) ENGINE=InnoDB;
+    CONSTRAINT chk_bookings_total_price CHECK (total_price >= 0)
+);
 
-CREATE TABLE booking_seats (
-    booking_code  VARCHAR(50) NOT NULL,
-    seat_id       VARCHAR(50) NOT NULL,
-    CONSTRAINT pk_booking_seats PRIMARY KEY (booking_code, seat_id),
-    CONSTRAINT fk_booking_seats_booking
-        FOREIGN KEY (booking_code) REFERENCES bookings (code)
-        ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_booking_seats_seat
-        FOREIGN KEY (seat_id) REFERENCES seats (id)
-        ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
-CREATE TABLE payments (
-    payment_id           VARCHAR(60)    NOT NULL,
-    booking_id           VARCHAR(50)    NOT NULL,
-    amount               DECIMAL(12, 2) NOT NULL,
-    status               ENUM('SUCCESS', 'FAILED') NOT NULL,
-    method               VARCHAR(30)    NOT NULL,
-    paid_at              DATETIME       NULL,
-    success_booking_key  VARCHAR(50)
-        GENERATED ALWAYS AS (CASE WHEN status = 'SUCCESS' THEN booking_id ELSE NULL END) STORED,
-    CONSTRAINT pk_payments PRIMARY KEY (payment_id),
-    CONSTRAINT uq_payments_one_success_per_booking UNIQUE (success_booking_key),
+CREATE TABLE IF NOT EXISTS payments (
+    id            VARCHAR(60)    PRIMARY KEY,
+    booking_id    VARCHAR(50)    NOT NULL UNIQUE,
+    method        ENUM('EWALLET', 'QRIS') NOT NULL,
+    amount        DECIMAL(12, 2) NOT NULL,
+    payment_date  DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status        ENUM('SUCCESS', 'FAILED') NOT NULL,
     CONSTRAINT fk_payments_booking
-        FOREIGN KEY (booking_id) REFERENCES bookings (code)
+        FOREIGN KEY (booking_id) REFERENCES bookings (id)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT chk_payments_amount CHECK (amount >= 0)
-) ENGINE=InnoDB;
+);
 
 CREATE INDEX idx_payments_booking_id ON payments (booking_id);
 CREATE INDEX idx_payments_status ON payments (status);

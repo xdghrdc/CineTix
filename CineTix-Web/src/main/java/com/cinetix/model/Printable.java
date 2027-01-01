@@ -1,5 +1,5 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
-public class Printable {
+public interface Printable {
     String toPrintableText();
 }

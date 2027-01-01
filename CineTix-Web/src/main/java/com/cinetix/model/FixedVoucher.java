@@ -1,6 +1,6 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
-public class FixedVoucher {
+public class FixedVoucher extends Voucher {
     private double amount;
 
     public FixedVoucher(String code, double minSpend, double amount) {

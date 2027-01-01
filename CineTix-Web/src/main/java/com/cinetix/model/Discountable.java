@@ -1,5 +1,5 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
-public class Discountable {
+public interface Discountable {
     double calculateDiscount(double subtotal);
 }

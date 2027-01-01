@@ -11,9 +11,7 @@ import com.cinetix.model.Studio;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Service layer untuk mengelola data bioskop (Cinema) dan studio beserta pengali harganya (Shabrina/Sasa).
- */
+
 public class CinemaService {
 
     private final CinemaDAO cinemaDAO;
@@ -87,9 +85,7 @@ public class CinemaService {
         return cinemaDAO.findAllCities();
     }
 
-    /**
-     * Factory helper untuk membentuk objek RegularStudio atau PremiumStudio secara polymorphic.
-     */
+    
     public Studio createStudio(String id, String cinemaId, String name, String studioType,
                                int rows, int seatsPerRow, String screenType, int sweetboxRows) {
         if (studioType == null || studioType.trim().isEmpty()) {
@@ -157,10 +153,7 @@ public class CinemaService {
         return studioDAO.findAll();
     }
 
-    /**
-     * Penerapan polymorphism: harga akhir dihitung dari getPriceMultiplier()
-     * milik masing-masing turunan Studio (RegularStudio = 1.0, PremiumStudio = 1.5).
-     */
+    
     public double calculateStudioPrice(Studio studio, double basePrice) {
         if (studio == null) {
             throw new AppException("Studio tidak boleh null.", "INVALID_STUDIO");

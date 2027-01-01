@@ -14,10 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * DAO/Repository untuk operasi CRUD tabel films pada MySQL (Shabrina/Sasa).
- * Kolom tabel sesuai ERD: id, title, genre, duration_minutes, age_rating, status, poster_url, synopsis.
- */
 public class FilmDAO {
 
     private static final String SELECT_COLUMNS =

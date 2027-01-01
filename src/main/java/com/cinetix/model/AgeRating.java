@@ -1,8 +1,5 @@
 package com.cinetix.model;
 
-/**
- * Enum klasifikasi batas usia penonton film.
- */
 public enum AgeRating {
     SU("Semua Umur"),
     R13("13+"),

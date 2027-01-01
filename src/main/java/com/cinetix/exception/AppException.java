@@ -1,8 +1,6 @@
 package com.cinetix.exception;
 
-/**
- * Base unchecked exception untuk penanganan error pada aplikasi CineTix.
- */
+
 public class AppException extends RuntimeException {
 
     private final String errorCode;

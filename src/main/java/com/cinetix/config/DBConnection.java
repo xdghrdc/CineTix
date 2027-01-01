@@ -4,11 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
-/**
- * Helper koneksi JDBC MySQL (mengacu konfigurasi XAMPP/MySQL Modul 12).
- * Dapat dioverride melalui system property atau environment variable:
- * DB_URL, DB_USER, DB_PASSWORD.
- */
+
 public final class DBConnection {
 
     private static final String DEFAULT_URL =

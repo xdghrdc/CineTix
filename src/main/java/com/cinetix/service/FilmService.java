@@ -9,9 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Service layer untuk mengelola katalog film (Now Showing / Coming Soon) dan CRUD film (Shabrina/Sasa).
- */
+
 public class FilmService {
 
     private final FilmDAO filmDAO;
@@ -71,9 +69,7 @@ public class FilmService {
         return filmDAO.findAll();
     }
 
-    /**
-     * Mengambil film berstatus NOW_SHOWING menggunakan filter isNowShowing().
-     */
+    
     public List<Film> getNowShowingFilms() {
         List<Film> result = new ArrayList<>();
         for (Film film : filmDAO.findAll()) {
@@ -84,9 +80,7 @@ public class FilmService {
         return result;
     }
 
-    /**
-     * Mengambil film berstatus COMING_SOON.
-     */
+    
     public List<Film> getComingSoonFilms() {
         List<Film> result = new ArrayList<>();
         for (Film film : filmDAO.findAll()) {

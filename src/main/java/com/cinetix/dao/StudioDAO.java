@@ -14,11 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * DAO/Repository untuk operasi CRUD tabel studios pada MySQL (Shabrina/Sasa).
- * Kolom tabel sesuai ERD: id, cinema_id, name, studio_type, capacity.
- * Mengembalikan subclass RegularStudio atau PremiumStudio secara polymorphic.
- */
 public class StudioDAO {
 
     private static final String SELECT_COLUMNS =

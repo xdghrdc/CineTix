@@ -1,14 +1,3 @@
--- ==========================================================
--- CineTix Database Schema — Modul Katalog Film, Bioskop & Studio (Shabrina/Sasa)
--- Tabel yang dikelola modul ini (sesuai ERD tim):
---   cinemas(id, name, city, address)
---   films(id, title, genre, duration_minutes, age_rating, status, poster_url, synopsis)
---   studios(id, cinema_id, name, studio_type, capacity)
--- Catatan relasi ke modul teman (Jadwal & Kursi):
---   Kolom studios.id dirujuk sebagai FK oleh tabel seats.studio_id dan schedules.studio_id
---   (tabel seats & schedules dibuat pada script SQL modul Jadwal & Kursi).
--- ==========================================================
-
 CREATE DATABASE IF NOT EXISTS cinetix
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
@@ -48,10 +37,6 @@ CREATE TABLE IF NOT EXISTS studios (
         ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT chk_studio_capacity CHECK (capacity > 0)
 ) ENGINE=InnoDB;
-
--- ==========================================================
--- SEED DATA AWAL (Opsional untuk demonstrasi & pengujian)
--- ==========================================================
 
 INSERT INTO cinemas (id, name, city, address) VALUES
     ('CIN-001', 'CineTix Paris Van Java', 'Bandung', 'Jl. Sukajadi No. 131-139, Bandung'),

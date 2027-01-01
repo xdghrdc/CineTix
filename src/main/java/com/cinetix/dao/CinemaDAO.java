@@ -15,11 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * DAO/Repository untuk operasi CRUD tabel cinemas pada MySQL (Shabrina/Sasa).
- * Kolom tabel sesuai ERD: id, name, city, address.
- * Memuat daftar Studio milik masing-masing Cinema melalui StudioDAO.
- */
+
 public class CinemaDAO {
 
     private static final String SELECT_COLUMNS = "id, name, city, address";
@@ -28,11 +24,9 @@ public class CinemaDAO {
     public CinemaDAO() {
         this(new StudioDAO());
     }
-
     public CinemaDAO(StudioDAO studioDAO) {
         this.studioDAO = studioDAO;
     }
-
     public void save(Cinema cinema) {
         if (existsById(cinema.getId())) {
             update(cinema);
@@ -40,7 +34,6 @@ public class CinemaDAO {
             insert(cinema);
         }
     }
-
     public boolean insert(Cinema cinema) {
         String sql = "INSERT INTO cinemas (" + SELECT_COLUMNS + ") VALUES (?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();

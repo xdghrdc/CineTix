@@ -3,9 +3,6 @@ package com.cinetix.util;
 import java.text.NumberFormat;
 import java.util.Locale;
 
-/**
- * Utilitas kecil untuk escaping HTML/XSS dan pemformatan teks pada JSP.
- */
 public final class HtmlUtil {
 
     private HtmlUtil() {

@@ -1,4 +1,4 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
 public class PercentageVoucher extends Voucher {
     private double percent;

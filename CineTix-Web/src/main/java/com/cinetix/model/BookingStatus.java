@@ -1,4 +1,4 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
 public enum BookingStatus {
     PENDING,

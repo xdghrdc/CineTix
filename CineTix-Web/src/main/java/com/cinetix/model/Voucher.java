@@ -1,4 +1,4 @@
-package main.java.com.cinetix.model;
+package com.cinetix.model;
 
 public abstract class Voucher implements Identifiable, Discountable {
     private String code;

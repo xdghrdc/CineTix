@@ -1,5 +1,5 @@
 package main.java.com.cinetix.model;
 
-public class Identifiable {
-    
+public interface Identifiable {
+    String getId();
 }

@@ -99,7 +99,7 @@ CREATE TABLE payments (
     FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
 );
 
---Dummy Data Insertion
+-- Dummy Data Insertion
 
 -- Users (1 Admin, 1 Customer)
 INSERT INTO users (id, name, email, password, role, wallet_balance) VALUES
